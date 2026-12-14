@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telomere length · smile measurement · CNB</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #f5f7fa;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .artifact {
+      max-width: 1000px;
+      width: 100%;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px -12px rgba(0, 20, 30, 0.25);
+      padding: 24px;
+      transition: all 0.2s;
+    }
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: #1e2b3a;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .subhead {
+      color: #3e5a6c;
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+      border-left: 4px solid #5f9ea0;
+      padding-left: 16px;
+      background: #ecf3f5;
+      border-radius: 0 12px 12px 0;
+      line-height: 1.5;
+      padding: 10px 16px;
+    }
+    .upload-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .upload-btn {
+      background: #1e2b3a;
+      color: white;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .upload-btn:hover {
+      background: #2b3e52;
+    }
+    .upload-btn input {
+      display: none;
+    }
+    .file-name {
+      color: #4b6579;
+      font-size: 0.9rem;
+      background: #eef3f7;
+      padding: 6px 14px;
+      border-radius: 30px;
+    }
+    .canvas-container {
+      position: relative;
+      background: #e8eef3;
+      border-radius: 24px;
+      padding: 8px;
+      margin-bottom: 20px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 20px;
+      background: white;
+      cursor: crosshair;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      background: white;
+      border: 1px solid #cbd7e2;
+      color: #1e2b3a;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: #f0f5fa;
+      border-color: #9bb7cc;
+    }
+    .btn.primary {
+      background: #5f9ea0;
+      border-color: #5f9ea0;
+      color: white;
+    }
+    .btn.primary:hover {
+      background: #4a898b;
+    }
+    .telomere-readout {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #1e2b3a;
+      background: #f0f6fa;
+      padding: 10px 20px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .telomere-value {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #1f6e70;
+      line-height: 1;
+    }
+    .unit {
+      font-size: 0.9rem;
+      color: #5d7a8c;
+    }
+
+    /* ----- CNB : Communication Navigation Bar ----- */
+    .cnb {
+      position: sticky;
+      bottom: 12px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #d4e0ea;
+      border-radius: 60px;
+      padding: 8px 12px;
+      margin-top: 20px;
+      box-shadow: 0 12px 28px -8px rgba(20, 40, 60, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: box-shadow 0.2s;
+    }
+    .cnb:hover {
+      box-shadow: 0 16px 34px -8px rgba(20, 40, 60, 0.35);
+    }
+    .cnb-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 40px;
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: #5d7a8c;
+      cursor: default;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+      position: relative;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .cnb-item .cnb-emoji {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .cnb-item.active {
+      background: #1f6e70;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px -4px rgba(31, 110, 112, 0.6);
+    }
+    .cnb-item.active .cnb-emoji {
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+    }
+    .cnb-item .cnb-pulse {
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff9800;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .cnb-item.active .cnb-pulse {
+      opacity: 1;
+      animation: cnbPulse 1.6s infinite;
+    }
+    @keyframes cnbPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.5; }
+    }
+
+    /* ----- CNB live message strip ----- */
+    .cnb-message {
+      background: #1e2b3a;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 40px;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      min-height: 54px;
+      transition: background 0.2s;
+    }
+    .cnb-message .cnb-msg-emoji {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .cnb-message .cnb-msg-text {
+      flex: 1;
+    }
+    .cnb-message .cnb-msg-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(255,255,255,0.15);
+      padding: 3px 10px;
+      border-radius: 30px;
+      font-weight: 500;
+    }
+
+    .legend {
+      display: flex;
+      gap: 24px;
+      font-size: 0.8rem;
+      color: #446174;
+      margin-top: 12px;
+    }
+    .legend span::before {
+      content: "●";
+      margin-right: 6px;
+      font-size: 1rem;
+    }
+    .legend .left::before { color: #ff9800; }
+    .legend .right::before { color: #2196f3; }
+    .legend .center::before { color: #e91e63; }
+    .note {
+      font-size: 0.8rem;
+      color: #5f7d91;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .small-badge {
+      background: #f0f6fa;
+      border-radius: 30px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #1e2b3a;
+    }
+  </style>
+</head>
+<body>
+<div class="artifact">
+  <h1>🧬 telomere · smile measure</h1>
+  <div class="subhead">
+    <strong>TTAGGG</strong> — protective caps. Upload a photo of your smile, then follow the line:
+    <em>midline → left edge → back to centre → right edge</em>.
+    The resulting length is your <strong>telomere estimate</strong>.
+  </div>
+
+  <div class="upload-area">
+    <label class="upload-btn">
+      📸 Upload photo
+      <input type="file" id="photoInput" accept="image/*">
+    </label>
+    <span class="file-name" id="fileName">No photo selected</span>
+  </div>
+
+  <div class="canvas-container">
+    <canvas id="canvas" width="800" height="450"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="btn" id="resetBtn" title="Clear all marks">↺ Reset</button>
+      <button class="btn primary" id="measureBtn" title="Compute telomere length">📏 Measure telomere</button>
+    </div>
+    <div class="telomere-readout">
+      <span>🔬 telomere length</span>
+      <span class="telomere-value" id="telomereValue">—</span>
+      <span class="unit">px</span>
+    </div>
+  </div>
+
+  <!-- CNB live message strip -->
+  <div class="cnb-message" id="cnbMessage">
+    <span class="cnb-msg-emoji" id="cnbMsgEmoji">💬</span>
+    <span class="cnb-msg-text" id="cnbMsgText">Upload a photo, then click the three points: midline → left edge → midline → right edge.</span>
+    <span class="cnb-msg-tag" id="cnbMsgTag">Feedback</span>
+  </div>
+
+  <!-- CNB : Communication Navigation Bar (7 forms) -->
+  <div class="cnb" id="cnbBar" role="navigation" aria-label="Communication navigation bar">
+    <div class="cnb-item" data-form="verbal" id="cnbVerbal">
+      <span class="cnb-emoji">🗣️</span>
+      <span>Verbal</span>
+      <span class="cnb-pulse"></span>
+    </div>
+    <div class="cnb-item" data-form="written" id="cnbWritten">
+      <span class="cnb-emoji">✍️</span>
+      <span>Written</span>
+      <span class="cnb-pulse"></span>
+    </div>
+    <div class="cnb-item" data-form="visual" id="cnbVisual">
+      <span class="cnb-emoji">👀</span>
+      <span>Visual</span>
+      <span class="cnb-pulse"></span>
+    </div>
+    <div class="cnb-item" data-form="gestural" id="cnbGestural">
+      <span class="cnb-emoji">🤲</span>
+      <span>Gestural</span>
+      <span class="cnb-pulse"></span>
+    </div>
+    <div class="cnb-item" data-form="facial" id="cnbFacial">
+      <span class="cnb-emoji">🎭</span>
+      <span>Facial</span>
+      <span class="cnb-pulse"></span>
+    </div>
+    <div class="cnb-item" data-form="data" id="cnbData">
+      <span class="cnb-emoji">📊</span>
+      <span>Data</span>
+      <span class="cnb-pulse"></span>
+    </div>
+    <div class="cnb-item" data-form="feedback" id="cnbFeedback">
+      <span class="cnb-emoji">💬</span>
+      <span>Feedback</span>
+      <span class="cnb-pulse"></span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="center">midline (teeth centre)</span>
+    <span class="left">left edge</span>
+    <span class="right">right edge</span>
+  </div>
+  <div class="note">
+    ⚡ Each click advances the line. After the 4th click, press <strong>Measure telomere</strong> to see your length.
+  </div>
+</div>
+
+<script>
+  (function() {
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const photoInput = document.getElementById('photoInput');
+    const fileNameSpan = document.getElementById('fileName');
+    const resetBtn = document.getElementById('resetBtn');
+    const measureBtn = document.getElementById('measureBtn');
+    const telomereValueSpan = document.getElementById('telomereValue');
+
+    // CNB message strip
+    const cnbMsgEmoji = document.getElementById('cnbMsgEmoji');
+    const cnbMsgText = document.getElementById('cnbMsgText');
+    const cnbMsgTag = document.getElementById('cnbMsgTag');
+
+    // CNB items
+    const cnbItems = {
+      verbal: document.getElementById('cnbVerbal'),
+      written: document.getElementById('cnbWritten'),
+      visual: document.getElementById('cnbVisual'),
+      gestural: document.getElementById('cnbGestural'),
+      facial: document.getElementById('cnbFacial'),
+      data: document.getElementById('cnbData'),
+      feedback: document.getElementById('cnbFeedback'),
+    };
+
+    // ----- state -----
+    let currentImage = null;
+    let imageLoaded = false;
+    let points = [];
+    let pointTypes = [];
+    let stepIndex = 0;
+    const MAX_STEPS = 4;
+    const expectedTypes = ['center', 'left', 'center', 'right'];
+
+    // ----- CNB helper: set active form + message -----
+    function setCNB(form, message, emoji, tag) {
+      // clear active on all
+      Object.values(cnbItems).forEach(el => el.classList.remove('active'));
+      if (cnbItems[form]) cnbItems[form].classList.add('active');
+      cnbMsgEmoji.textContent = emoji || '💬';
+      cnbMsgText.textContent = message;
+      cnbMsgTag.textContent = tag || form.charAt(0).toUpperCase() + form.slice(1);
+    }
+
+    // ----- reset drawing and state -----
+    function resetAll() {
+      points = [];
+      pointTypes = [];
+      stepIndex = 0;
+      telomereValueSpan.textContent = '—';
+      // CNB feedback state
+      setCNB('feedback', 'Upload a photo, then click the three points: midline → left edge → midline → right edge.', '💬', 'Feedback');
+      if (currentImage && imageLoaded) {
+        drawImageAndMarks();
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f0f4f8';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = '16px "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = '#8da0b0';
+        ctx.textAlign = 'center';
+        ctx.fillText('📷 upload a smile photo', canvas.width/2, canvas.height/2 - 20);
+        ctx.font = '13px sans-serif';
+        ctx.fillStyle = '#a5b9c9';
+        ctx.fillText('then mark the points in order', canvas.width/2, canvas.height/2 + 24);
+      }
+    }
+
+    // ----- draw everything -----
+    function drawImageAndMarks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (currentImage && imageLoaded) {
+        const scale = Math.min(canvas.width / currentImage.width, canvas.height / currentImage.height);
+        const w = currentImage.width * scale;
+        const h = currentImage.height * scale;
+        const x = (canvas.width - w) / 2;
+        const y = (canvas.height - h) / 2;
+        ctx.drawImage(currentImage, x, y, w, h);
+      } else {
+        ctx.fillStyle = '#f0f4f8';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = '16px "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = '#8da0b0';
+        ctx.textAlign = 'center';
+        ctx.fillText('📷 upload a smile photo', canvas.width/2, canvas.height/2 - 20);
+        ctx.font = '13px sans-serif';
+        ctx.fillStyle = '#a5b9c9';
+        ctx.fillText('then mark the points in order', canvas.width/2, canvas.height/2 + 24);
+      }
+
+      if (points.length >= 2) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#2b3e52';
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([8, 6]);
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const type = pointTypes[i];
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 9, 0, 2 * Math.PI);
+        if (type === 'center') ctx.fillStyle = '#e91e63';
+        else if (type === 'left') ctx.fillStyle = '#ff9800';
+        else if (type === 'right') ctx.fillStyle = '#2196f3';
+        else ctx.fillStyle = '#888';
+        ctx.fill();
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.font = 'bold 12px "Segoe UI"';
+        ctx.fillStyle = 'white';
+        ctx.shadowColor = 'rgba(0,0,0,0.4)';
+        ctx.shadowBlur = 4;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(i+1, p.x, p.y);
+        ctx.shadowBlur = 0;
+      }
+
+      if (points.length === 4 && pointTypes[0] === 'center' && pointTypes[1] === 'left' && pointTypes[2] === 'center' && pointTypes[3] === 'right') {
+        ctx.beginPath();
+        ctx.strokeStyle = '#1f6e70';
+        ctx.lineWidth = 5;
+        ctx.setLineDash([]);
+        ctx.moveTo(points[1].x, points[1].y);
+        ctx.lineTo(points[2].x, points[2].y);
+        ctx.lineTo(points[3].x, points[3].y);
+        ctx.stroke();
+      }
+    }
+
+    // ----- compute telomere length -----
+    function computeTelomereLength() {
+      if (points.length < 4) return null;
+      if (pointTypes[0] !== 'center' || pointTypes[1] !== 'left' || pointTypes[2] !== 'center' || pointTypes[3] !== 'right') {
+        return null;
+      }
+      const p0 = points[0];
+      const p1 = points[1];
+      const p2 = points[2];
+      const p3 = points[3];
+      const d1 = Math.hypot(p0.x - p1.x, p0.y - p1.y);
+      const d2 = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      const d3 = Math.hypot(p2.x - p3.x, p2.y - p3.y);
+      return d1 + d2 + d3;
+    }
+
+    // ----- canvas click -----
+    function handleCanvasClick(e) {
+      if (!imageLoaded) {
+        setCNB('feedback', 'Please upload a photo first.', '📸', 'Feedback');
+        return;
+      }
+      if (stepIndex >= MAX_STEPS) {
+        setCNB('feedback', 'All points placed. Press "Measure telomere" or reset.', '✅', 'Feedback');
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const mouseX = (e.clientX - rect.left) * scaleX;
+      const mouseY = (e.clientY - rect.top) * scaleY;
+      const canvasX = Math.min(Math.max(mouseX, 0), canvas.width);
+      const canvasY = Math.min(Math.max(mouseY, 0), canvas.height);
+
+      const expected = expectedTypes[stepIndex];
+      points.push({ x: canvasX, y: canvasY });
+      pointTypes.push(expected);
+      stepIndex++;
+
+      // CNB guidance per step
+      if (stepIndex === 1) {
+        setCNB('gestural', 'Centre of teeth recorded. Now click the left edge of the smile.', '🤲', 'Gestural');
+      } else if (stepIndex === 2) {
+        setCNB('visual', 'Left edge recorded. Now click the centre of the front teeth again.', '👀', 'Visual');
+      } else if (stepIndex === 3) {
+        setCNB('facial', 'Second centre recorded. Now click the right edge.', '🎭', 'Facial');
+      } else if (stepIndex === 4) {
+        setCNB('data', 'All four points placed! Press "Measure telomere" to compute.', '📊', 'Data');
+      }
+
+      drawImageAndMarks();
+
+      if (stepIndex === 4) {
+        // ready for measurement
+      }
+    }
+
+    // ----- measure -----
+    function measureTelomere() {
+      if (!imageLoaded) {
+        setCNB('feedback', 'Upload a photo first.', '📸', 'Feedback');
+        return;
+      }
+      if (points.length < 4) {
+        setCNB('feedback', `Need 4 points. You have ${points.length}.`, '⚠️', 'Feedback');
+        return;
+      }
+
+      const length = computeTelomereLength();
+      if (length === null) {
+        setCNB('feedback', '⚠️ Points are not in the correct order: centre → left → centre → right.', '⚠️', 'Feedback');
+        return;
+      }
+
+      telomereValueSpan.textContent = length.toFixed(1);
+      setCNB('data', `Telomere length (in smile units) = ${length.toFixed(1)} px. The longer the better!`, '📊', 'Data');
+    }
+
+    // ----- upload -----
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      fileNameSpan.textContent = file.name.length > 30 ? file.name.slice(0, 27) + '…' : file.name;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          currentImage = img;
+          imageLoaded = true;
+          points = [];
+          pointTypes = [];
+          stepIndex = 0;
+          telomereValueSpan.textContent = '—';
+          setCNB('visual', 'Photo loaded. Click midline → left edge → midline → right edge.', '👀', 'Visual');
+          drawImageAndMarks();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ----- reset -----
+    function handleReset() {
+      points = [];
+      pointTypes = [];
+      stepIndex = 0;
+      telomereValueSpan.textContent = '—';
+      setCNB('feedback', 'Reset. Click midline → left edge → midline → right edge.', '↺', 'Feedback');
+      if (imageLoaded) {
+        drawImageAndMarks();
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f0f4f8';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = '16px "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = '#8da0b0';
+        ctx.textAlign = 'center';
+        ctx.fillText('📷 upload a smile photo', canvas.width/2, canvas.height/2 - 20);
+        ctx.font = '13px sans-serif';
+        ctx.fillStyle = '#a5b9c9';
+        ctx.fillText('then mark the points in order', canvas.width/2, canvas.height/2 + 24);
+      }
+    }
+
+    function init() {
+      resetAll();
+      photoInput.addEventListener('change', handleImageUpload);
+      resetBtn.addEventListener('click', handleReset);
+      measureBtn.addEventListener('click', measureTelomere);
+      canvas.addEventListener('click', handleCanvasClick);
+
+      // CNB items are informational; clicking them shows a contextual tooltip message
+      Object.values(cnbItems).forEach(el => {
+        el.addEventListener('click', () => {
+          const form = el.dataset.form;
+          const map = {
+            verbal: ['🗣️', 'Verbal: spoken instructions guide you through the measurement.'],
+            written: ['✍️', 'Written: the on-screen steps and legend explain the process.'],
+            visual: ['👀', 'Visual: the photo, markers, and dashed line show your progress.'],
+            gestural: ['🤲', 'Gestural: each click is a deliberate gesture marking a point.'],
+            facial: ['🎭', 'Facial: the smile photo itself is the subject of measurement.'],
+            data: ['📊', 'Data: the telomere length readout in pixels is the result.'],
+            feedback: ['💬', 'Feedback: live messages confirm each step and warn of errors.'],
+          };
+          const [emoji, msg] = map[form] || ['💬', 'Communication form.'];
+          setCNB(form, msg, emoji, form.charAt(0).toUpperCase() + form.slice(1));
+        });
+      });
+
+      imageLoaded = false;
+      currentImage = null;
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
